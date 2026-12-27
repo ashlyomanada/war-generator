@@ -11,6 +11,7 @@ import type {
 import { cleanActivityDescription } from '../../shared/utils/descriptionCleaner'
 import { buildWarFilename, getWeeksForMonth, resolveWarFilename } from '../../shared/utils/week'
 import type { AppView } from '../components/CommandMenu.vue'
+import type { NavItem } from '../components/AppHeader.vue'
 import type { WarHistoryRecord } from '../composables/useWarHistory'
 
 const toast = useToast()
@@ -137,12 +138,44 @@ const showUploadHighlight = computed(
     errorCode.value === 'SHEET_FETCH_FAILED'
 )
 
-const navItems = computed<Array<{ view: AppView; label: string; icon: string; disabled?: boolean }>>(() => [
-  { view: 'dashboard', label: 'Dashboard', icon: 'i-lucide-home' },
-  { view: 'week', label: 'Week', icon: 'i-lucide-calendar-days' },
-  { view: 'preview', label: 'Preview', icon: 'i-lucide-grid-3x3', disabled: !preview.value },
-  { view: 'history', label: 'History', icon: 'i-lucide-history' },
-  { view: 'settings', label: 'Settings', icon: 'i-lucide-settings' }
+const navItems = computed<NavItem[]>(() => [
+  {
+    view: 'dashboard',
+    label: 'Dashboard',
+    shortLabel: 'Home',
+    description: 'Pick week & generate report',
+    icon: 'i-lucide-home'
+  },
+  {
+    view: 'week',
+    label: 'Week',
+    shortLabel: 'Week',
+    description: 'Mon–Fri cards & progress',
+    icon: 'i-lucide-calendar-days'
+  },
+  {
+    view: 'preview',
+    label: 'Preview',
+    shortLabel: 'Grid',
+    description: 'Excel-style WAR preview',
+    icon: 'i-lucide-grid-3x3',
+    disabled: !preview.value
+  },
+  {
+    view: 'history',
+    label: 'History',
+    shortLabel: 'History',
+    description: 'Search & re-download past WARs',
+    icon: 'i-lucide-history',
+    badge: historyRecords.value.length > 0 ? historyRecords.value.length : undefined
+  },
+  {
+    view: 'settings',
+    label: 'Settings',
+    shortLabel: 'Settings',
+    description: 'Saved details & theme',
+    icon: 'i-lucide-settings'
+  }
 ])
 
 onMounted(() => {
@@ -762,83 +795,33 @@ function handleSettingsSaved() {
 
 <template>
   <div class="app-canvas flex min-h-screen flex-col">
-    <!-- Gradient Header (gradient reserved for header & success screen only) -->
-    <header class="brand-hero-gradient shadow-sm">
-      <div class="mx-auto max-w-6xl px-4 py-4 sm:px-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            class="flex items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-xl"
-            @click="navigateTo(setupCompleted ? 'dashboard' : 'setup')"
-          >
-            <AppLogo :size="40" class="text-white" />
-            <div>
-              <h1 class="text-lg font-bold leading-tight tracking-tight text-white sm:text-xl">
-                WAR Generator
-              </h1>
-              <p class="text-xs text-white/80">Your week, wrapped up</p>
-            </div>
-          </button>
-
-          <div class="flex items-center gap-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-search"
-              class="text-white hover:bg-white/15"
-              aria-label="Open command menu"
-              @click="commandMenuOpen = true"
-            >
-              <span class="hidden sm:inline">Menu</span>
-              <UKbd value="meta" class="hidden bg-white/15 text-white ring-white/25 sm:inline-flex" />
-              <UKbd value="k" class="hidden bg-white/15 text-white ring-white/25 sm:inline-flex" />
-            </UButton>
-
-            <ClientOnly>
-              <UButton
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                :icon="isDark ? 'i-lucide-sun' : 'i-lucide-moon'"
-                class="text-white hover:bg-white/15"
-                :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-                @click="toggleColorMode"
-              />
-            </ClientOnly>
-          </div>
-        </div>
-
-        <!-- Primary Navigation Pills (shown once setup is complete) -->
-        <nav
-          v-if="setupCompleted"
-          aria-label="Primary navigation"
-          class="mt-4 flex gap-1.5 overflow-x-auto pb-0.5"
-        >
-          <button
-            v-for="item in navItems"
-            :key="item.view"
-            type="button"
-            :disabled="item.disabled"
-            class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-            :class="[
-              currentView === item.view
-                ? 'bg-white text-leaf-800 shadow-xs'
-                : item.disabled
-                  ? 'cursor-not-allowed text-white/40'
-                  : 'text-white/85 hover:bg-white/15 hover:text-white'
-            ]"
-            @click="navigateTo(item.view)"
-          >
-            <UIcon :name="item.icon" class="size-3.5" />
-            {{ item.label }}
-          </button>
-        </nav>
-      </div>
-    </header>
+    <!-- Modern Responsive Header + Mobile Bottom Tab Bar + Slide-Over Menu -->
+    <AppHeader
+      :current-view="currentView"
+      :nav-items="navItems"
+      :setup-completed="setupCompleted"
+      :is-dark="isDark"
+      :full-name="fullName"
+      :sheet-name="sheetName"
+      :position="position"
+      :has-preview="Boolean(preview)"
+      :can-undo="undoStack.length > 0"
+      :loading-preview="loadingPreview"
+      :exporting="exporting"
+      :total-hours="totalHours"
+      :week-number="weekNumber"
+      :year="year"
+      @navigate="navigateTo"
+      @open-command-menu="commandMenuOpen = true"
+      @toggle-theme="toggleColorMode"
+      @generate="handleQuickGenerateShortcut"
+      @clean-bullets="handleCleanAllBullets"
+      @undo="handleUndo"
+      @open-setup="navigateTo('setup')"
+    />
 
     <!-- Main Content -->
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:px-6 sm:pb-12 lg:py-8">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-8 sm:px-6 lg:py-8">
       <!-- Global Error Banner with helpful guidance -->
       <UAlert
         v-if="errorMessage && currentView !== 'setup'"
@@ -1075,7 +1058,16 @@ function handleSettingsSaved() {
     </main>
 
     <!-- Credits Footer -->
-    <footer class="border-t border-default bg-default/60 pb-24 sm:pb-0">
+    <footer
+      class="border-t border-default bg-default/60 md:pb-0"
+      :class="
+        currentView === 'dashboard' || currentView === 'week' || currentView === 'preview'
+          ? 'pb-36'
+          : setupCompleted
+            ? 'pb-20'
+            : 'pb-0'
+      "
+    >
       <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:px-6">
         <div class="flex items-center gap-2">
           <AppLogo :size="20" class="text-primary" />
@@ -1087,14 +1079,15 @@ function handleSettingsSaved() {
       </div>
     </footer>
 
-    <!-- Sticky Mobile Action Bar -->
+    <!-- Floating Mobile Action Strip (sits cleanly above the bottom tab bar on < md) -->
     <div
-      v-if="currentView === 'dashboard' || currentView === 'week' || currentView === 'preview'"
-      class="app-card fixed inset-x-0 bottom-0 z-30 border-t px-4 py-3 shadow-lg sm:hidden"
+      v-if="setupCompleted && (currentView === 'dashboard' || currentView === 'week' || currentView === 'preview')"
+      class="fixed inset-x-3 z-30 md:hidden"
+      style="bottom: calc(4.35rem + env(safe-area-inset-bottom))"
     >
-      <div class="flex items-center justify-between gap-3">
+      <div class="app-card flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-lg">
         <div class="min-w-0">
-          <p class="text-[11px] font-medium uppercase tracking-wide text-muted">
+          <p class="text-[10.5px] font-medium uppercase tracking-wide text-muted">
             {{ currentView === 'dashboard' ? 'Selected week' : 'Total hours' }}
           </p>
           <p class="truncate text-sm font-bold text-highlighted">
@@ -1105,9 +1098,10 @@ function handleSettingsSaved() {
         <UButton
           v-if="currentView === 'dashboard'"
           color="primary"
-          size="md"
+          size="sm"
           icon="i-lucide-sparkles"
           :loading="loadingPreview"
+          class="rounded-full px-4"
           @click="handleLoadPreview"
         >
           Generate
@@ -1115,10 +1109,11 @@ function handleSettingsSaved() {
         <UButton
           v-else
           color="primary"
-          size="md"
+          size="sm"
           icon="i-lucide-download"
           :loading="exporting"
           :disabled="editableEntries.length === 0"
+          class="rounded-full px-4"
           @click="handleExport"
         >
           Download

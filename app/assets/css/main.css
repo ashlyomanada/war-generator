@@ -98,6 +98,18 @@ body {
   border-color: var(--war-border);
 }
 
+/* Frosted mobile bottom navigation dock */
+.mobile-nav-dock {
+  background-color: color-mix(in srgb, var(--war-surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.dark .mobile-nav-dock {
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
+}
+
 /* Excel-style read-only preview grid */
 .excel-grid-table {
   border-collapse: collapse;
