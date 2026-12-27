@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  /* Custom brand green scale anchored at #107C41 (600), dark #185C37 (800), accent #21A366 (500), light #E6F4EA (50) */
+  --color-leaf-50: #e6f4ea;
+  --color-leaf-100: #ccead5;
+  --color-leaf-200: #9dd6b0;
+  --color-leaf-300: #66be86;
+  --color-leaf-400: #33c481;
+  --color-leaf-500: #21a366;
+  --color-leaf-600: #107c41;
+  --color-leaf-700: #136b3c;
+  --color-leaf-800: #185c37;
+  --color-leaf-900: #124529;
+  --color-leaf-950: #0a2918;
+
+  /* Custom neutral scale aligned with light #F8FAF9 / #1F2937 and dark #0F1512 / #17201B / #E5E7EB */
+  --color-sage-50: #f8faf9;
+  --color-sage-100: #eef3f0;
+  --color-sage-200: #dbe4de;
+  --color-sage-300: #bccbc2;
+  --color-sage-400: #8fa197;
+  --color-sage-500: #66796f;
+  --color-sage-600: #4c5d54;
+  --color-sage-700: #37453e;
+  --color-sage-800: #1f2937;
+  --color-sage-900: #17201b;
+  --color-sage-950: #0f1512;
+
+  /* Semantic tokens for spreadsheet preview total highlight (mirrors exported Excel #DBB7FF) */
+  --color-sheet-total-bg: #dbb7ff;
+  --color-sheet-total-fg: #1f2937;
+
+  /* Single clean font stack */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --war-bg: #f8faf9;
+  --war-surface: #ffffff;
+  --war-surface-subtle: #f1f6f3;
+  --war-text: #1f2937;
+  --war-border: #dce5df;
+  --war-accent: #21a366;
+  --war-primary: #107c41;
+  --war-primary-dark: #185c37;
+  --war-tint: #e6f4ea;
+  --ui-bg: var(--war-surface);
+  --ui-bg-muted: var(--war-surface-subtle);
+  --ui-text: var(--war-text);
+  --ui-border: var(--war-border);
+  --ui-primary: var(--color-leaf-600);
+}
+
+.dark {
+  color-scheme: dark;
+  --war-bg: #0f1512;
+  --war-surface: #17201b;
+  --war-surface-subtle: #1e2923;
+  --war-text: #e5e7eb;
+  --war-border: #2a3931;
+  --war-accent: #33c481;
+  --war-primary: #107c41;
+  --war-primary-dark: #185c37;
+  --war-tint: rgba(51, 196, 129, 0.14);
+  --ui-bg: var(--war-surface);
+  --ui-bg-muted: var(--war-surface-subtle);
+  --ui-text: var(--war-text);
+  --ui-border: var(--war-border);
+  --ui-primary: var(--color-leaf-600);
+}
+
+html,
+body {
+  background-color: var(--war-bg);
+  color: var(--war-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Brand gradient reserved ONLY for header and success screen */
+.brand-hero-gradient {
+  background: linear-gradient(135deg, var(--war-primary-dark) 0%, var(--war-primary) 100%);
+  color: #ffffff;
+}
+
+/* Subtle app surfaces */
+.app-canvas {
+  background-color: var(--war-bg);
+  color: var(--war-text);
+}
+
+.app-card {
+  background-color: var(--war-surface);
+  border-color: var(--war-border);
+}
+
+/* Excel-style read-only preview grid */
+.excel-grid-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  background-color: #ffffff;
+  color: #1f2937;
+}
+
+.excel-grid-table th,
+.excel-grid-table td {
+  border: 1px solid #cbd5cf;
+  padding: 6px 10px;
+}
+
+.excel-col-header {
+  background-color: #eef3f0;
+  color: #374151;
+  font-weight: 600;
+  font-size: 11px;
+  text-align: center;
+  height: 24px;
+  user-select: none;
+}
+
+.excel-row-num {
+  background-color: #eef3f0;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  width: 38px;
+  min-width: 38px;
+  user-select: none;
+}
+
+.excel-total-cell {
+  background-color: var(--color-sheet-total-bg);
+  color: var(--color-sheet-total-fg);
+  font-weight: 700;
+}
+
+/* Short green confetti animation for success screen */
+@keyframes war-confetti-fall {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--confetti-dx, 0px), 170px, 0) rotate(var(--confetti-rot, 320deg));
+    opacity: 0;
+  }
+}
+
+.war-confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: war-confetti-fall var(--confetti-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth view fade under 300ms */
+.view-fade-enter-active,
+.view-fade-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.view-fade-enter-from,
+.view-fade-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .war-confetti-piece {
+    display: none !important;
+    animation: none !important;
+  }
+  .view-fade-enter-active,
+  .view-fade-leave-active,
+  .transition-all,
+  .transition-colors,
+  .transition-transform {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
